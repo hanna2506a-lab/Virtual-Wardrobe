@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "pOS95VMy2ipaETmDomps4"
+uri = "file://artifacts/virtual-tryon/public/hero.png"
+type = "image"
+title = "Dark fashion editorial hero image"
+
+[[generated]]
+id = "435cbVFxsSqvPv5JyEY_W"
+uri = "file://artifacts/virtual-tryon/public/cat-streetwear.png"
+type = "image"
+title = "Streetwear fashion banner"
+
+[[generated]]
+id = "xf97nOotBdfbisliekrOP"
+uri = "file://artifacts/virtual-tryon/public/cat-avantgarde.png"
+type = "image"
+title = "Avant-garde fashion banner"
+
+[[generated]]
+id = "RRb19htb7Gu1kGFxxO7TX"
+uri = "file://artifacts/virtual-tryon/public/cat-minimalist.png"
+type = "image"
+title = "Minimalist fashion banner"

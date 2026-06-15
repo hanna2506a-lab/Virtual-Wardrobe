@@ -1,15 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Virtual Fashion Try-On API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: items
+    description: Clothing item operations
+  - name: categories
+    description: Category operations
+  - name: tryon
+    description: Try-on session operations
+  - name: wishlist
+    description: Wishlist operations
+  - name: stats
+    description: Summary statistics
 paths:
   /healthz:
     get:
@@ -24,6 +33,237 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /items:
+    get:
+      operationId: listItems
+      tags: [items]
+      summary: List clothing items
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: gender
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of clothing items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClothingItem"
+    post:
+      operationId: createItem
+      tags: [items]
+      summary: Create a clothing item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClothingItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClothingItem"
+
+  /items/{id}:
+    get:
+      operationId: getItem
+      tags: [items]
+      summary: Get a clothing item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Clothing item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClothingItem"
+        "404":
+          description: Not found
+
+  /tryon:
+    get:
+      operationId: listTryon
+      tags: [tryon]
+      summary: List try-on sessions
+      responses:
+        "200":
+          description: List of try-on sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TryonSession"
+    post:
+      operationId: createTryon
+      tags: [tryon]
+      summary: Create a try-on session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TryonSessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TryonSession"
+
+  /tryon/{id}:
+    get:
+      operationId: getTryon
+      tags: [tryon]
+      summary: Get a try-on session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Try-on session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TryonSession"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTryon
+      tags: [tryon]
+      summary: Update a try-on session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TryonSessionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TryonSession"
+    delete:
+      operationId: deleteTryon
+      tags: [tryon]
+      summary: Delete a try-on session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /wishlist:
+    get:
+      operationId: listWishlist
+      tags: [wishlist]
+      summary: Get all wishlist items
+      responses:
+        "200":
+          description: Wishlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add item to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishlistInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{id}:
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove item from wishlist
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get summary statistics
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +274,178 @@ components:
       required:
         - status
 
+    Category:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        itemCount:
+          type: integer
+
+    ClothingItem:
+      type: object
+      required: [id, name, categoryId, categoryName, price, gender, imageUrl, bodyPart]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        gender:
+          type: string
+        imageUrl:
+          type: string
+        bodyPart:
+          type: string
+        brand:
+          type: ["string", "null"]
+        colors:
+          type: array
+          items:
+            type: string
+        sizes:
+          type: array
+          items:
+            type: string
+        isNew:
+          type: boolean
+        isFeatured:
+          type: boolean
+
+    ClothingItemInput:
+      type: object
+      required: [name, categoryId, price, gender, imageUrl, bodyPart]
+      properties:
+        name:
+          type: string
+        categoryId:
+          type: integer
+        description:
+          type: string
+        price:
+          type: number
+        gender:
+          type: string
+        imageUrl:
+          type: string
+        bodyPart:
+          type: string
+        brand:
+          type: string
+        colors:
+          type: array
+          items:
+            type: string
+        sizes:
+          type: array
+          items:
+            type: string
+        isNew:
+          type: boolean
+        isFeatured:
+          type: boolean
+
+    TryonSession:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClothingItem"
+        avatarStyle:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TryonSessionInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        itemIds:
+          type: array
+          items:
+            type: integer
+        avatarStyle:
+          type: string
+
+    TryonSessionUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        itemIds:
+          type: array
+          items:
+            type: integer
+        avatarStyle:
+          type: string
+
+    WishlistItem:
+      type: object
+      required: [id, itemId, addedAt, item]
+      properties:
+        id:
+          type: integer
+        itemId:
+          type: integer
+        addedAt:
+          type: string
+        item:
+          $ref: "#/components/schemas/ClothingItem"
+
+    WishlistInput:
+      type: object
+      required: [itemId]
+      properties:
+        itemId:
+          type: integer
+
+    Stats:
+      type: object
+      required: [totalItems, totalCategories, totalTryons, totalWishlisted]
+      properties:
+        totalItems:
+          type: integer
+        totalCategories:
+          type: integer
+        totalTryons:
+          type: integer
+        totalWishlisted:
+          type: integer
+        popularCategories:
+          type: array
+          items:
+            type: object
+            required: [name, count]
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+        recentTryons:
+          type: array
+          items:
+            $ref: "#/components/schemas/TryonSession"
+        featuredItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClothingItem"
